@@ -24,12 +24,10 @@ export default function MultiSeriesChart({ data, isFullScreen }: Props) {
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        // اضافه کردن padding برای فضای برچسب‌ها
         const padding = { top: 10, right: 10, bottom: 30, left: 40 };
         canvas.width = width;
         canvas.height = height;
 
-        // Initial scales with padding
         const xDomain = d3.extent(data, (d) => d[0]) as [number, number] || [0, 1];
         const yDomain = [
             d3.min(data.flatMap((d) => d[1].filter((v): v is number => v !== null))) ?? 0,
@@ -46,18 +44,16 @@ export default function MultiSeriesChart({ data, isFullScreen }: Props) {
             .nice()
             .range([height - padding.bottom, padding.top]);
 
-        // Axes (فقط برای تنظیمات اولیه)
         const xAxis = d3.axisBottom<number>(xScale).ticks(10);
         const yAxis = d3.axisLeft<number>(yScale).ticks(10);
 
-        // Zoom behavior with increased scaleExtent
         const zoom = d3
             .zoom<HTMLCanvasElement, unknown>()
-            .scaleExtent([1, 20]) // افزایش حداکثر زوم به 20x
+            .scaleExtent([1, 20])
             .translateExtent([
                 [padding.left, padding.top],
                 [width - padding.right, height - padding.bottom],
-            ]) // محدود کردن پان با padding
+            ])
             .on("zoom", (event) => {
                 const transform = event.transform;
                 xScale = transform.rescaleX(
@@ -71,17 +67,15 @@ export default function MultiSeriesChart({ data, isFullScreen }: Props) {
 
         d3.select(canvas).call(zoom as any);
 
-        // Draw function
+
         const draw = () => {
             ctx.clearRect(0, 0, width, height);
 
-            // Clip area to prevent drawing outside chart area
             ctx.save();
             ctx.beginPath();
             ctx.rect(padding.left, padding.top, width - padding.left - padding.right, height - padding.top - padding.bottom);
             ctx.clip();
 
-            // Draw lines (data) first
             colors.forEach((color, idx) => {
                 ctx.beginPath();
                 let firstPoint = true;
@@ -105,7 +99,6 @@ export default function MultiSeriesChart({ data, isFullScreen }: Props) {
 
             ctx.restore();
 
-            // Draw axes on top
             ctx.save();
             ctx.strokeStyle = "#000";
             ctx.lineWidth = 1;
@@ -121,8 +114,8 @@ export default function MultiSeriesChart({ data, isFullScreen }: Props) {
             xTicks.forEach((tick) => {
                 const x = xScale(tick);
                 ctx.moveTo(x, height - padding.bottom);
-                ctx.lineTo(x, height - padding.bottom - 5); // تیک‌ها
-                ctx.fillText(tick.toFixed(2), x, height - padding.bottom + 5); // برچسب‌ها زیر محور
+                ctx.lineTo(x, height - padding.bottom - 5);
+                ctx.fillText(tick.toFixed(2), x, height - padding.bottom + 5);
             });
             ctx.stroke();
 
@@ -134,10 +127,10 @@ export default function MultiSeriesChart({ data, isFullScreen }: Props) {
             yTicks.forEach((tick) => {
                 const y = yScale(tick);
                 ctx.moveTo(padding.left, y);
-                ctx.lineTo(padding.left + 5, y); // تیک‌ها
+                ctx.lineTo(padding.left + 5, y);
                 ctx.textAlign = "right";
                 ctx.textBaseline = "middle";
-                ctx.fillText(tick.toFixed(2), padding.left - 5, y); // برچسب‌ها چپ محور
+                ctx.fillText(tick.toFixed(2), padding.left - 5, y);
             });
             ctx.stroke();
 
@@ -146,7 +139,6 @@ export default function MultiSeriesChart({ data, isFullScreen }: Props) {
 
         draw();
 
-        // Popover interaction
         const popover = d3.select(popoverRef.current);
         d3.select(canvas)
             .on("mousemove", function (event) {

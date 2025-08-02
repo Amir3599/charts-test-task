@@ -1,11 +1,9 @@
 import type { ChartDefinition, MultiSeriesData, SingleSeriesData } from "~/types/chart";
 
-// تشخیص اینکه چندسری هست یا نه
 export function isMultiSeries(data: (SingleSeriesData | MultiSeriesData)[]): data is MultiSeriesData[] {
     return Array.isArray(data[0][1]);
 }
 
-// اعتبارسنجی داده‌ها
 export function parseCharts(raw: unknown): ChartDefinition[] {
     if (!Array.isArray(raw)) {
         throw new Error("Invalid data format: root is not an array");
@@ -17,7 +15,6 @@ export function parseCharts(raw: unknown): ChartDefinition[] {
         }
 
         if (isMultiSeries(item.data)) {
-            // Multi-series
             (item.data as MultiSeriesData[]).forEach((d: MultiSeriesData, i: number) => {
                 if (
                     !Array.isArray(d) ||
@@ -29,7 +26,6 @@ export function parseCharts(raw: unknown): ChartDefinition[] {
                 }
             });
         } else {
-            // Single-series
             (item.data as SingleSeriesData[]).forEach((d: SingleSeriesData, i: number) => {
                 if (!Array.isArray(d) || typeof d[0] !== "number") {
                     throw new Error(`Invalid single-series data at chart ${index}, row ${i}`);
