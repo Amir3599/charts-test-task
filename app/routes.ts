@@ -1,3 +1,9 @@
-import { type RouteConfig, index } from "@react-router/dev/routes";
+import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import { appRoutes } from "./routes/routes.constants";
 
-export default [index("routes/home.tsx")] satisfies RouteConfig;
+const { public: publicRoutes } = appRoutes
+
+export default [
+    index(publicRoutes.home.file),
+    route(publicRoutes.charts.url, publicRoutes.charts.file),
+] satisfies RouteConfig;
